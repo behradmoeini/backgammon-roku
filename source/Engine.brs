@@ -440,15 +440,112 @@ function Bg_Eval(v as object) as float
     return score
 end function
 
+' Every final position, found in one pass (2026-12-08: the old walk re-checked how many dice could still be
+' played at every step and was far too slow on a Roku with doubles). Steps are tried in a fixed order so the
+' same position is not reached twice: with doubles each checker moved starts no higher than the one before,
+' with two dice both orders are tried. Then only the leaves that play the most dice are kept, and when just
+' one of two different dice can be played, the larger one if it can be.
+function Bg_FastFinals(v as object, dice as object) as object
+    ctx = { leaves: [], maxUsed: 0 }
+    if dice.Count() = 4
+        Bg_FastWalk(v, dice[0], 4, 25, [], ctx)
+    else if dice.Count() = 2
+        Bg_FastWalk2(v, dice[0], dice[1], [], ctx)
+        Bg_FastWalk2(v, dice[1], dice[0], [], ctx)
+    end if
+    out = []
+    hiDie = 0
+    if ctx.maxUsed = 1 and dice.Count() = 2
+        hiDie = dice[0]
+        if dice[1] > hiDie
+            hiDie = dice[1]
+        end if
+        hasHi = false
+        for each lf in ctx.leaves
+            if lf.path.Count() = 1 and lf.path[0].die = hiDie
+                hasHi = true
+            end if
+        end for
+        if not hasHi
+            hiDie = 0
+        end if
+    end if
+    for each lf in ctx.leaves
+        if lf.path.Count() = ctx.maxUsed
+            if hiDie = 0 or lf.path[0].die = hiDie
+                out.Push(lf)
+            end if
+        end if
+    end for
+    return out
+end function
+
+' doubles: `left` steps of die d remain; the next checker moved starts at `maxFrom` or lower
+sub Bg_FastWalk(v as object, d as integer, left as integer, maxFrom as integer, path as object, ctx as object)
+    moved = false
+    if left > 0
+        for from = maxFrom to 1 step -1
+            if from = 25 or v.q[from] > 0
+                dest = Bg_StepTo(v, from, d)
+                if dest >= 0
+                    moved = true
+                    np = []
+                    np.Append(path)
+                    np.Push({ from: from, to: dest, die: d })
+                    Bg_FastWalk(Bg_Apply(v, from, dest), d, left - 1, from, np, ctx)
+                end if
+            end if
+        end for
+    end if
+    if not moved
+        Bg_Leaf(v, path, ctx)
+    end if
+end sub
+
+' two different dice: play a, then b
+sub Bg_FastWalk2(v as object, a as integer, b as integer, path as object, ctx as object)
+    moved = false
+    for each from in Bg_Sources(v)
+        dest = Bg_StepTo(v, from, a)
+        if dest >= 0
+            moved = true
+            n = Bg_Apply(v, from, dest)
+            st = { from: from, to: dest, die: a }
+            moved2 = false
+            for each from2 in Bg_Sources(n)
+                dest2 = Bg_StepTo(n, from2, b)
+                if dest2 >= 0
+                    moved2 = true
+                    Bg_Leaf(Bg_Apply(n, from2, dest2), [st, { from: from2, to: dest2, die: b }], ctx)
+                end if
+            end for
+            if not moved2
+                Bg_Leaf(n, [st], ctx)
+            end if
+        end if
+    end for
+    if not moved
+        Bg_Leaf(v, [], ctx)
+    end if
+end sub
+
+sub Bg_Leaf(v as object, path as object, ctx as object)
+    if path.Count() > ctx.maxUsed
+        ctx.maxUsed = path.Count()
+    end if
+    if path.Count() = ctx.maxUsed
+        ctx.leaves.Push({ v: v, path: path })
+    end if
+end sub
+
 ' The steps the computer plays. level: 0 easy, 1 normal, 2 hard (easier levels add noise to the scores).
 function Bg_ChooseMove(s as object, side as string, dice as object, level as integer) as object
-    finals = Bg_AllFinals(Bg_View(s, side), dice)
+    finals = Bg_FastFinals(Bg_View(s, side), dice)
     noises = [30.0, 8.0, 0.0]
     noise = noises[level]
     best = invalid
     bestScore = -1.0e9
-    for each k in finals
-        f = finals[k]
+    for each f in finals
         sc = Bg_Eval(f.v)
         if noise > 0
             sc = sc + Rnd(0) * noise

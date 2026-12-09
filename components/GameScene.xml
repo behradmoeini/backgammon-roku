@@ -17,7 +17,7 @@
         <Poster id="titleSmall" uri="pkg:/images/title_small_fa.png" translation="[680, -8]" width="560" height="120" />
         <Group id="youPanel" translation="[150, 10]">
             <Poster uri="pkg:/images/score_panel.png" width="360" height="96" />
-            <Poster id="youTurn" uri="pkg:/images/glow_ring.png" translation="[2, -17]" width="130" height="130" opacity="0" />
+            <Poster id="youTurn" uri="pkg:/images/glow_ring.png" translation="[-8, -17]" width="130" height="130" opacity="0" />
             <Poster uri="pkg:/images/checker_w.png" translation="[24, 15]" width="66" height="66" />
             <Label id="youName" translation="[100, 14]" width="150" height="40" horizAlign="right" color="#F3D589FF">
                 <Font role="font" uri="pkg:/fonts/Vazirmatn-Bold.ttf" size="30" />
@@ -31,7 +31,7 @@
         </Group>
         <Group id="cpuPanel" translation="[1410, 10]">
             <Poster uri="pkg:/images/score_panel.png" width="360" height="96" />
-            <Poster id="cpuTurn" uri="pkg:/images/glow_ring.png" translation="[2, -17]" width="130" height="130" opacity="0" />
+            <Poster id="cpuTurn" uri="pkg:/images/glow_ring.png" translation="[-8, -17]" width="130" height="130" opacity="0" />
             <Poster uri="pkg:/images/checker_b.png" translation="[24, 15]" width="66" height="66" />
             <Label id="cpuName" translation="[100, 14]" width="150" height="40" horizAlign="right" color="#F3D589FF">
                 <Font role="font" uri="pkg:/fonts/Vazirmatn-Bold.ttf" size="30" />
@@ -144,8 +144,8 @@
 
         <!-- timers -->
         <Timer id="rollTimer" duration="0.06" repeat="true" />
-        <Timer id="aiStepTimer" duration="0.45" repeat="false" />
-        <Timer id="endTurnTimer" duration="0.9" repeat="false" />
+        <Timer id="aiStepTimer" duration="0.12" repeat="false" />
+        <Timer id="endTurnTimer" duration="0.4" repeat="false" />
         <Timer id="passTimer" duration="1.6" repeat="false" />
 
         <!-- sounds -->

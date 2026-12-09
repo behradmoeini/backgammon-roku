@@ -351,6 +351,9 @@ function title(name, W, H, size, mode) {
   <g filter="url(#sh)">
     ${body}
     ${mode === 'fa' ? flourish(W / 2 - fx, H * 0.55, -1) + flourish(W / 2 + fx, H * 0.55, 1) : ''}
+    ${mode === 'en' ? `<polygon points="${star(W / 2 - size * 3.35, H * 0.55, size * 0.17, size * 0.085, 8)}" fill="url(#goldG)" stroke="${C.goldDark}"/><polygon points="${star(W / 2 + size * 3.35, H * 0.55, size * 0.17, size * 0.085, 8)}" fill="url(#goldG)" stroke="${C.goldDark}"/>
+    <rect x="${W / 2 - size * 3}" y="${H * 0.78}" width="${size * 6}" height="${size * 0.05}" fill="url(#goldH)" opacity=".8"/>
+    <polygon points="${star(W / 2, H * 0.79, size * 0.12, size * 0.06, 8)}" fill="${C.turq}" stroke="${C.goldLight}"/>` : ''}
   </g>`);
 }
 title('title_big', 1100, 380, 150, 'both');
