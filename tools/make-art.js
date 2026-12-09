@@ -404,6 +404,21 @@ function icon(name, W, H) {
     <text x="${W / 2}" y="${H * 0.8}" font-family="Noto Nastaliq Urdu" font-weight="700" font-size="${H * 0.12}" text-anchor="middle" fill="${C.goldLight}">تخته‌نرد</text>`);
 }
 icon('icon_fhd', 540, 405);
+// 11. Google Play / Android TV art (art/play/*.svg, turned into PNGs by tools/make-play-art.js; not part of the Roku app)
+fs.mkdirSync(path.join(ART, 'play'), { recursive: true });
+function playArt(name, W, H, k) {
+  save('play/' + name, W, H, `<defs>${goldDefs}${khatamPattern('kp', Math.max(W, H) / 30)}
+    <radialGradient id="bgG" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#1d3478"/><stop offset="1" stop-color="#060d2a"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#bgG)"/>
+    <rect x="0" y="0" width="${W}" height="${H * 0.08}" fill="url(#kp)"/><rect x="0" y="${H * 0.92}" width="${W}" height="${H * 0.08}" fill="url(#kp)"/>
+    <g opacity=".35">${shamseh(W / 2, H / 2, H * 0.42)}</g>
+    <text x="${W / 2}" y="${H * 0.5}" ${ENG} font-size="${H * k}" letter-spacing="${H * k * 0.03}" text-anchor="middle" fill="url(#goldG)" stroke="${C.goldDark}" stroke-width="1">BACKGAMMON</text>
+    <text x="${W / 2}" y="${H * 0.8}" font-family="Noto Nastaliq Urdu" font-weight="700" font-size="${H * 0.12}" text-anchor="middle" fill="${C.goldLight}">تخته‌نرد</text>`);
+}
+playArt('icon', 512, 512, 0.098);
+playArt('banner', 1280, 720, 0.125);
+playArt('feature', 1024, 500, 0.125);
+
 icon('icon_hd', 290, 218);
 save('splash', 1920, 1080, `<defs>${goldDefs}<radialGradient id="bgG" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#1d3478"/><stop offset="1" stop-color="#040a1f"/></radialGradient></defs>
   <rect width="1920" height="1080" fill="url(#bgG)"/>
