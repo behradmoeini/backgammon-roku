@@ -1,0 +1,16 @@
+title=Backgammon - Takhte Nard
+major_version=1
+minor_version=0
+build_version=1
+
+mm_icon_focus_fhd=pkg:/images/icon_fhd.png
+mm_icon_focus_hd=pkg:/images/icon_hd.png
+splash_screen_fhd=pkg:/images/splash.png
+splash_screen_hd=pkg:/images/splash.png
+splash_color=#040A1F
+splash_min_time=1200
+
+ui_resolutions=fhd
+rsg_version=1.3
+# The Roku Advertising Framework (components/AdTask), loaded by Roku as a shared library.
+bs_libs_required=roku_ads_lib

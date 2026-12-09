@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The computer's move, worked out off the render thread: set board, dice and level, control = "RUN";
+     `path` is the list of steps it plays. -->
+<component name="AiTask" extends="Task">
+    <interface>
+        <field id="board" type="assocarray" />
+        <field id="dice" type="array" />
+        <field id="level" type="integer" value="1" />
+        <field id="path" type="array" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/Engine.brs" />
+    <script type="text/brightscript">
+        <![CDATA[
+        sub init()
+            m.top.functionName = "think"
+        end sub
+
+        sub think()
+            m.top.path = Bg_ChooseMove(m.top.board, "b", m.top.dice, m.top.level)
+        end sub
+        ]]>
+    </script>
+</component>
