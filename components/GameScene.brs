@@ -1130,23 +1130,9 @@ end sub
 ' ---------------------------------------------------------------------------------------------------------
 ' an ad break between games (Roku's ad framework; Roku's test ad until an ad server is set in the dashboard)
 
+' 2026-12-09 (owner): no ads for now, to see first how many people play. The ad code is kept in ads-off/
+' (AdTask) for when they come back; this was the break between games.
 sub RunAdBreak()
-    m.phase = "ad"
-    m.music.control = "pause"
-    SetStatus("", "")
-    m.adTask = CreateObject("roSGNode", "AdTask")
-    m.adTask.view = m.adView
-    m.adTask.request = { url: "", contentId: "nard-game", length: 600 }
-    m.adTask.ObserveField("result", "OnAdDone")
-    m.adTask.control = "RUN"
-end sub
-
-sub OnAdDone()
-    m.adView.RemoveChildrenIndex(m.adView.GetChildCount(), 0)
-    if m.musicOn
-        m.music.control = "resume"
-    end if
-    m.top.SetFocus(true)
     NewGame()
 end sub
 
