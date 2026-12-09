@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { convert } = require(path.join(process.env.HOME, 'Documents/projects/UBB/node_modules/convert-svg-to-png'));
 const root = path.join(__dirname, '..');
-const img = n => 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'images', n + '.png')).toString('base64');
+const img = n => { const j = path.join(root, 'images', n + '.jpg'); return fs.existsSync(j) ? 'data:image/jpeg;base64,' + fs.readFileSync(j).toString('base64') : 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'images', n + '.png')).toString('base64'); };
 const font = f => fs.readFileSync(path.join(root, 'fonts', f)).toString('base64');
 const FONTS = `<style>@font-face{font-family:VB;src:url(data:font/ttf;base64,${font('Vazirmatn-Bold.ttf')})}@font-face{font-family:VR;src:url(data:font/ttf;base64,${font('Vazirmatn-Regular.ttf')})}</style>`;
 const cx = i => i <= 6 ? 1575 - (i - 1) * 110 : i <= 12 ? 795 - (i - 7) * 110 : i <= 18 ? 245 + (i - 13) * 110 : 1025 + (i - 19) * 110;

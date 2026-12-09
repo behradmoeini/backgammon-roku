@@ -107,3 +107,11 @@ for i in range(fade):
     music[i] *= i / fade
     music[-1 - i] *= i / fade
 write('music', music, gain=0.55)
+
+# the music ships as AAC (about 240 KB instead of 1.2 MB) to keep the app under Roku's 4 MB package limit
+import subprocess
+_wav = os.path.join(OUT, 'music.wav')
+if os.path.exists(_wav):
+    subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', _wav, os.path.join(OUT, 'music.m4a')], check=True)
+    os.remove(_wav)
+    print('sounds/music.m4a')

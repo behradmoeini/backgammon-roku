@@ -11,7 +11,7 @@
     <script type="text/brightscript" uri="pkg:/source/Fa.brs" />
     <script type="text/brightscript" uri="pkg:/components/GameScene.brs" />
     <children>
-        <Poster id="bg" uri="pkg:/images/bg.png" width="1920" height="1080" />
+        <Poster id="bg" uri="pkg:/images/bg.jpg" width="1920" height="1080" />
 
         <!-- header: the title in the middle, You on the left, the computer on the right -->
         <Poster id="titleSmall" uri="pkg:/images/title_small_fa.png" translation="[680, -8]" width="560" height="120" />
@@ -45,7 +45,7 @@
             <Poster id="thinking" uri="pkg:/images/star_gold.png" translation="[-64, 24]" width="48" height="48" scaleRotateCenter="[24, 24]" opacity="0" />
         </Group>
 
-        <Poster id="board" uri="pkg:/images/board.png" translation="[150, 110]" width="1620" height="900" />
+        <Poster id="board" uri="pkg:/images/board.jpg" translation="[150, 110]" width="1620" height="900" />
 
         <Group id="glows" />
         <Group id="checkers" />

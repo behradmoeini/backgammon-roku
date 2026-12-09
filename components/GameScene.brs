@@ -75,7 +75,7 @@ sub init()
     m.ai.ObserveField("path", "OnAiPath")
 
     m.music.content = CreateObject("roSGNode", "ContentNode")
-    m.music.content.url = "pkg:/sounds/music.wav"
+    m.music.content.url = "pkg:/sounds/music.m4a"
     m.music.loop = true
 
     m.s = Bg_NewState()
@@ -272,12 +272,12 @@ sub ApplyLang()
         m.titleSmall.uri = "pkg:/images/title_small_en.png"
         m.helpTitle.uri = "pkg:/images/title_small_en.png"
         m.titleBig.uri = "pkg:/images/title_big_en.png"
-        m.board.uri = "pkg:/images/board_en.png"
+        m.board.uri = "pkg:/images/board_en.jpg"
     else if m.lang = "fa"
         m.titleSmall.uri = "pkg:/images/title_small_fa.png"
         m.helpTitle.uri = "pkg:/images/title_small_fa.png"
         m.titleBig.uri = "pkg:/images/title_big_fa.png"
-        m.board.uri = "pkg:/images/board.png"
+        m.board.uri = "pkg:/images/board.jpg"
     else
         m.titleBig.uri = "pkg:/images/title_big.png"
     end if
