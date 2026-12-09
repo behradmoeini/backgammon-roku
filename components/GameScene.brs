@@ -87,6 +87,8 @@ sub init()
     ApplyLang()
     if m.lang = ""
         ShowLangPicker()
+    else if SavedGame() <> invalid
+        ShowResumePrompt()
     else
         ShowMenu()
     end if
@@ -548,6 +550,7 @@ sub OnOpeningRolled()
         m.left = Bg_DiceFor(a, b)
         ShowCallout(L("رایانه شروع می‌کند", "The computer starts"), "open")
         SetStatus("رایانه شروع می‌کند…", "The computer starts…")
+        SaveGame("b")
         ShowDice("b", m.dice, [])
         SetTurnGlow("b")
         m.phase = "ai"
@@ -574,6 +577,7 @@ end sub
 
 sub BeginHumanMoves()
     SetTurnGlow("w")
+    SaveGame("w", m.dice)
     m.turnStart = Bg_CopyState(m.s)
     m.history = []
     NextHumanStage()
@@ -987,6 +991,7 @@ end sub
 ' the computer's turn
 
 sub BeginAiTurn()
+    SaveGame("b")
     ClearMarks()
     SetTurnGlow("b")
     ThinkingOn()
@@ -1148,21 +1153,75 @@ end sub
 ' ---------------------------------------------------------------------------------------------------------
 ' saving and continuing
 
-sub SaveGame()
-    m.reg.Write("game", FormatJson(m.s))
+' 2026-12-08 (owner): the game is saved at every turn, with whose turn it is and the dice you are moving,
+' so leaving the app and coming back picks up exactly there.
+sub SaveGame(turn = "w" as string, dice = invalid as object)
+    rec = { s: m.s, turn: turn }
+    if dice <> invalid
+        rec.dice = dice
+    end if
+    m.reg.Write("game", FormatJson(rec))
     m.reg.Flush()
 end sub
 
+' { s, turn, dice? } or invalid; an older save holds only the board
 function SavedGame() as object
     if not m.reg.Exists("game")
         return invalid
     end if
-    s = ParseJson(m.reg.Read("game"))
-    if s = invalid or s.p = invalid or s.p.Count() <> 26
+    rec = ParseJson(m.reg.Read("game"))
+    if rec = invalid
         return invalid
     end if
-    return s
+    if rec.s = invalid and rec.p <> invalid
+        rec = { s: rec, turn: "w" }
+    end if
+    if rec.s = invalid or rec.s.p = invalid or rec.s.p.Count() <> 26
+        return invalid
+    end if
+    if rec.turn = invalid
+        rec.turn = "w"
+    end if
+    return rec
 end function
+
+sub ContinueSaved()
+    rec = SavedGame()
+    HideOverlays()
+    if rec = invalid
+        NewGame()
+        return
+    end if
+    m.s = rec.s
+    m.history = []
+    Render()
+    UpdatePips()
+    if rec.turn = "b"
+        BeginAiTurn()
+    else if rec.dice <> invalid and rec.dice.Count() = 2
+        m.dice = [rec.dice[0], rec.dice[1]]
+        m.left = Bg_DiceFor(m.dice[0], m.dice[1])
+        ShowDice("w", m.dice, [])
+        BeginHumanMoves()
+    else
+        BeginHumanRoll()
+    end if
+end sub
+
+' On launch with an unfinished game: continue it or start a new one.
+sub ShowResumePrompt()
+    m.prevPhase = "menu"
+    m.phase = "menu"
+    m.menu.visible = true
+    m.menuSpin.control = "start"
+    m.menuItems = ["continue", "new"]
+    m.menuFocus = 0
+    DrawMenu()
+    m.menuFooter.text = L("یک بازی نیمه‌تمام دارید — ادامه می‌دهید یا بازی تازه؟", "You have an unfinished game. Continue it, or start a new one?")
+    if m.musicOn and m.music.state <> "playing"
+        m.music.control = "play"
+    end if
+end sub
 
 ' ---------------------------------------------------------------------------------------------------------
 ' menu and help
@@ -1203,8 +1262,8 @@ sub DrawMenu()
             txtFa = "ادامهٔ بازی"
             txtEn = "Resume"
         else if it = "continue"
-            txtFa = "ادامهٔ بازی ذخیره‌شده"
-            txtEn = "Continue"
+            txtFa = "ادامهٔ بازی قبلی"
+            txtEn = "Continue last game"
         else if it = "new"
             txtFa = "بازی تازه"
             txtEn = "New game"
@@ -1276,15 +1335,7 @@ sub MenuOk()
             DrawMarks()
         end if
     else if it = "continue"
-        s = SavedGame()
-        HideOverlays()
-        if s <> invalid
-            m.s = s
-            Render()
-            BeginHumanRoll()
-        else
-            NewGame()
-        end if
+        ContinueSaved()
     else if it = "new"
         HideOverlays()
         NewGame()
@@ -1313,14 +1364,18 @@ sub MenuOk()
         ShowMenuKeepPrev()
         m.menuFocus = m.menuItems.Count() - 2
         DrawMenu()
-    else if it = "pick_fa"
-        SetLang("fa")
+    else if it = "pick_fa" or it = "pick_en"
+        if it = "pick_fa"
+            SetLang("fa")
+        else
+            SetLang("en")
+        end if
         m.phase = "menu"
-        ShowMenu()
-    else if it = "pick_en"
-        SetLang("en")
-        m.phase = "menu"
-        ShowMenu()
+        if SavedGame() <> invalid
+            ShowResumePrompt()
+        else
+            ShowMenu()
+        end if
     end if
 end sub
 
